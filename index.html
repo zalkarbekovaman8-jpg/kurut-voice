@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KG Dubbing — Кыргызча үн коштоо</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: var(--tg-theme-bg-color, #111115);
+      --card: var(--tg-theme-secondary-bg-color, #1c1c24);
+      --text: var(--tg-theme-text-color, #ffffff);
+      --hint: var(--tg-theme-hint-color, #9ca3af);
+      --accent: var(--tg-theme-button-color, #3b82f6);
+      --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 84px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: #ffffff;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .logo svg, .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 13px;
+      color: var(--hint);
+    }
+    .search {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(128, 128, 128, 0.2);
+      background: var(--card);
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .title-card {
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .title-card:active { transform: scale(0.98); }
+    .poster {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: linear-gradient(135deg, #27272a, #3f3f46);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      overflow: hidden;
+    }
+    .poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .card-info { padding: 10px; }
+    .card-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+    .card-meta {
+      font-size: 12px;
+      color: var(--hint);
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      color: var(--text);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .player-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .player-wrap iframe, .player-wrap video {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+    .player-controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .ctrl-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--card);
+      color: var(--text);
+    }
+    .ctrl-btn.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .ctrl-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .detail-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .detail-desc {
+      font-size: 14px;
+      color: var(--hint);
+      margin: 0 0 16px;
+      line-height: 1.45;
+    }
+    .section-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--hint);
+      margin: 16px 0 10px;
+    }
+    .episodes, .actors-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ep-card {
+      background: var(--card);
+      padding: 12px 14px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .ep-card.active { border-color: var(--accent); }
+    .ep-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ep-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .ep-name { font-size: 15px; font-weight: 600; }
+    .ep-dur { font-size: 12px; color: var(--hint); }
+
+    /* Карточки актёров */
+    .actor-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .actor-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .actor-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .actor-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .actor-name { font-size: 16px; font-weight: 700; }
+    .actor-role { font-size: 13px; color: var(--hint); }
+    .roles-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .role-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(128, 128, 128, 0.1);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .role-char { font-weight: 600; }
+    .role-proj { color: var(--accent); font-size: 12px; }
+
+    /* Нижнее меню */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--card);
+      border-top: 1px solid rgba(128, 128, 128, 0.18);
+      display: flex;
+      padding: 8px 16px 14px;
+      gap: 8px;
+      z-index: 50;
+    }
+    .nav-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--hint);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <!-- Логотип команды (можно заменить SVG на <img src="logo.png">, если загрузите файл в репозиторий) -->
+    <div class="logo">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="14" rx="4" ry="7" fill="#000"/>
+        <ellipse cx="24" cy="24" rx="4.5" ry="6.5" transform="rotate(-45 24 24)" fill="#000"/>
+        <ellipse cx="76" cy="24" rx="4.5" ry="6.5" transform="rotate(45 76 24)" fill="#000"/>
+        <path d="M50 24C34.5 24 22 36.5 22 52C22 55 22.5 58 23.5 60.5C15 58 8 63 8 71C8 78 14 82 22 80C17 77 18 70 25 71C32 72 39 76 50 76C61 76 68 72 75 71C82 70 83 77 78 80C86 82 92 78 92 71C92 63 85 58 76.5 60.5C77.5 58 78 55 78 52C78 36.5 65.5 24 50 24ZM50 68C38.5 68 29 59.5 29 48.5C29 37.5 38.5 28.5 50 28.5C61.5 28.5 71 37.5 71 48.5C71 59.5 61.5 68 50 68Z" fill="#000"/>
+        <path d="M38 78C38 89 43 96 50 96C57 96 62 89 62 78C56 80 44 80 38 78Z" fill="#000"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">KG Dubbing</div>
+      <div class="brand-sub">Кыргызча үн коштоо студиясы</div>
+    </div>
+  </div>
+
+  <!-- Вкладка 1: Каталог тайтлов -->
+  <div id="catalogView">
+    <input id="searchInput" class="search" type="text" placeholder="Тайтл издөө..." />
+    <div id="titlesGrid" class="grid"></div>
+  </div>
+
+  <!-- Вкладка 1.5: Детальная страница тайтла + плеер -->
+  <div id="detailView" class="hidden">
+    <button class="back-btn" type="button" onclick="goBack()">← Каталогго</button>
+    <div id="playerBox" class="player-wrap hidden">
+      <iframe id="videoFrame" class="hidden" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+      <video id="nativeVideo" class="hidden" controls playsinline></video>
+    </div>
+    <div id="playerControls" class="player-controls hidden">
+      <button id="skipIntroBtn" class="ctrl-btn" type="button" onclick="skipIntro()">⏩ Заставканы өткөрүү</button>
+      <button id="nextEpBtn" class="ctrl-btn primary" type="button" onclick="playNextEpisode()">Кийинки бөлүм →</button>
+    </div>
+    <h1 id="detailTitle" class="detail-title"></h1>
+    <p id="detailDesc" class="detail-desc"></p>
+    <div class="section-label">Бөлүмдөр / Серии</div>
+    <div id="episodesList" class="episodes"></div>
+  </div>
+
+  <!-- Вкладка 2: Каталог актёров -->
+  <div id="actorsView" class="hidden">
+    <input id="actorSearchInput" class="search" type="text" placeholder="Актёр же каарман издөө..." />
+    <div id="actorsList" class="actors-list"></div>
+  </div>
+
+  <!-- Нижняя навигация -->
+  <div class="bottom-nav">
+    <button id="tabTitles" class="nav-btn active" type="button" onclick="switchTab('titles')">🎬 Тайтлдар</button>
+    <button id="tabActors" class="nav-btn" type="button" onclick="switchTab('actors')">🎙️ Актёрлор</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.BackButton.onClick(goBack);
+    }
+
+    // 1. СПИСОК ТАЙТЛОВ И СЕРИЙ
+    // introEnd — секунда, на которой заканчивается заставка (например, 90 = 1 мин 30 сек)
+    const TITLES = [
+      {
+        id: "naruto",
+        title: "Наруто (KG)",
+        genre: "Аниме • Экшен",
+        poster: "",
+        description: "Кыргызча кесипкөй үн коштоо менен 1-сезон.",
+        episodes: [
+          {
+            num: 1,
+            name: "1-бөлүм: Наруто Узумаки",
+            duration: "23 мүн",
+            introEnd: 85,
+            videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
+          },
+          {
+            num: 2,
+            name: "2-бөлүм: Конохамару",
+            duration: "23 мүн",
+            introEnd: 90,
+            videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
+          }
+        ]
+      },
+      {
+        id: "solo",
+        title: "Жалгыз деңгээл көтөрүү",
+        genre: "Аниме • Фэнтези",
+        poster: "",
+        description: "Сон Жин-Вунун окуясы кыргыз тилинде.",
+        episodes: [
+          {
+            num: 1,
+            name: "1-бөлүм: Ойгонуу",
+            duration: "24 мүн",
+            introEnd: 90,
+            videoUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
+          }
+        ]
+      }
+    ];
+
+    // 2. КАТАЛОГ АКТЁРОВ И ИХ ПЕРСОНАЖЕЙ
+    const ACTORS = [
+      {
+        name: "Аман Залкарбеков",
+        role: "Үн коштоочу • Режиссёр",
+        avatar: "", // можно указать ссылку на фото https://...
+        projects: [
+          { titleId: "naruto", projectName: "Наруто (KG)", character: "Наруто Узумаки" },
+          { titleId: "solo", projectName: "Жалгыз деңгээл көтөрүү", character: "Сон Жин-Ву" }
+        ]
+      },
+      {
+        name: "Айгерим Бектурова",
+        role: "Үн коштоочу",
+        avatar: "",
+        projects: [
+          { titleId: "naruto", projectName: "Наруто (KG)", character: "Сакура Харуно" }
+        ]
+      }
+    ];
+
+    let currentTitle = null;
+    let currentEpIndex = 0;
+
+    const catalogView = document.getElementById("catalogView");
+    const detailView = document.getElementById("detailView");
+    const actorsView = document.getElementById("actorsView");
+    const playerBox = document.getElementById("playerBox");
+    const playerControls = document.getElementById("playerControls");
+    const videoFrame = document.getElementById("videoFrame");
+    const nativeVideo = document.getElementById("nativeVideo");
+    const nextEpBtn = document.getElementById("nextEpBtn");
+    const skipIntroBtn = document.getElementById("skipIntroBtn");
+
+    function switchTab(tab) {
+      goBack();
+      document.getElementById("tabTitles").classList.toggle("active", tab === "titles");
+      document.getElementById("tabActors").classList.toggle("active", tab === "actors");
+      catalogView.classList.toggle("hidden", tab !== "titles");
+      actorsView.classList.toggle("hidden", tab !== "actors");
+    }
+
+    function renderCatalog(filter = "") {
+      const grid = document.getElementById("titlesGrid");
+      grid.innerHTML = "";
+      const q = filter.trim().toLowerCase();
+
+      TITLES.filter(t => t.title.toLowerCase().includes(q)).forEach(item => {
+        const card = document.createElement("div");
+        card.className = "title-card";
+        card.onclick = () => openTitle(item);
+
+        const poster = document.createElement("div");
+        poster.className = "poster";
+        if (item.poster) {
+          const img = document.createElement("img");
+          img.src = item.poster;
+          img.alt = item.title;
+          poster.appendChild(img);
+        } else {
+          poster.textContent = "🎬";
+        }
+
+        const info = document.createElement("div");
+        info.className = "card-info";
+        const name = document.createElement("div");
+        name.className = "card-name";
+        name.textContent = item.title;
+        const meta = document.createElement("div");
+        meta.className = "card-meta";
+        meta.textContent = `${item.genre} • ${item.episodes.length} бөлүм`;
+
+        info.appendChild(name);
+        info.appendChild(meta);
+        card.appendChild(poster);
+        card.appendChild(info);
+        grid.appendChild(card);
+      });
+    }
+
+    function renderActors(filter = "") {
+      const list = document.getElementById("actorsList");
+      list.innerHTML = "";
+      const q = filter.trim().toLowerCase();
+
+      ACTORS.filter(a => {
+        const matchActor = a.name.toLowerCase().includes(q) || a.role.toLowerCase().includes(q);
+        const matchProj = a.projects.some(p =>
+          p.character.toLowerCase().includes(q) || p.projectName.toLowerCase().includes(q)
+        );
+        return matchActor || matchProj;
+      }).forEach(actor => {
+        const card = document.createElement("div");
+        card.className = "actor-card";
+
+        const head = document.createElement("div");
+        head.className = "actor-head";
+
+        const avatar = document.createElement("div");
+        avatar.className = "actor-avatar";
+        if (actor.avatar) {
+          const img = document.createElement("img");
+          img.src = actor.avatar;
+          img.alt = actor.name;
+          avatar.appendChild(img);
+        } else {
+          avatar.textContent = actor.name.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+        }
+
+        const info = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "actor-name";
+        name.textContent = actor.name;
+        const role = document.createElement("div");
+        role.className = "actor-role";
+        role.textContent = actor.role;
+        info.appendChild(name);
+        info.appendChild(role);
+
+        head.appendChild(avatar);
+        head.appendChild(info);
+        card.appendChild(head);
+
+        const roles = document.createElement("div");
+        roles.className = "roles-list";
+        actor.projects.forEach(p => {
+          const chip = document.createElement("div");
+          chip.className = "role-chip";
+          chip.onclick = () => {
+            const targetTitle = TITLES.find(t => t.id === p.titleId);
+            if (targetTitle) {
+              actorsView.classList.add("hidden");
+              document.getElementById("tabTitles").classList.add("active");
+              document.getElementById("tabActors").classList.remove("active");
+              openTitle(targetTitle);
+            }
+          };
+
+          const charSpan = document.createElement("span");
+          charSpan.className = "role-char";
+          charSpan.textContent = p.character;
+
+          const projSpan = document.createElement("span");
+          projSpan.className = "role-proj";
+          projSpan.textContent = `${p.projectName} →`;
+
+          chip.appendChild(charSpan);
+          chip.appendChild(projSpan);
+          roles.appendChild(chip);
+        });
+
+        card.appendChild(roles);
+        list.appendChild(card);
+      });
+    }
+
+    function openTitle(item) {
+      currentTitle = item;
+      currentEpIndex = 0;
+
+      catalogView.classList.add("hidden");
+      actorsView.classList.add("hidden");
+      detailView.classList.remove("hidden");
+
+      document.getElementById("detailTitle").textContent = item.title;
+      document.getElementById("detailDesc").textContent = item.description;
+
+      const list = document.getElementById("episodesList");
+      list.innerHTML = "";
+
+      item.episodes.forEach((ep, idx) => {
+        const row = document.createElement("div");
+        row.className = "ep-card";
+        row.dataset.index = idx;
+        row.onclick = () => playEpisode(idx);
+
+        const left = document.createElement("div");
+        left.className = "ep-left";
+
+        const num = document.createElement("div");
+        num.className = "ep-num";
+        num.textContent = ep.num;
+
+        const textWrap = document.createElement("div");
+        const epName = document.createElement("div");
+        epName.className = "ep-name";
+        epName.textContent = ep.name;
+        const epDur = document.createElement("div");
+        epDur.className = "ep-dur";
+        epDur.textContent = ep.duration;
+
+        textWrap.appendChild(epName);
+        textWrap.appendChild(epDur);
+        left.appendChild(num);
+        left.appendChild(textWrap);
+
+        const playIcon = document.createElement("span");
+        playIcon.textContent = "▶";
+
+        row.appendChild(left);
+        row.appendChild(playIcon);
+        list.appendChild(row);
+      });
+
+      if (item.episodes.length > 0) {
+        playEpisode(0);
+      }
+      if (tg) tg.BackButton.show();
+    }
+
+    function isDirectVideo(url) {
+      return /\.(mp4|webm|ogg)(\?|$)/i.test(url);
+    }
+
+    function playEpisode(index, startAtSec = 0) {
+      if (!currentTitle || !currentTitle.episodes[index]) return;
+      currentEpIndex = index;
+      const ep = currentTitle.episodes[index];
+
+      document.querySelectorAll(".ep-card").forEach((el, i) => {
+        el.classList.toggle("active", i === index);
+      });
+
+      playerBox.classList.remove("hidden");
+      playerControls.classList.remove("hidden");
+
+      if (isDirectVideo(ep.videoUrl)) {
+        videoFrame.classList.add("hidden");
+        videoFrame.src = "";
+        nativeVideo.classList.remove("hidden");
+        nativeVideo.src = ep.videoUrl;
+        nativeVideo.onloadedmetadata = () => {
+          if (startAtSec > 0) nativeVideo.currentTime = startAtSec;
+          nativeVideo.play().catch(() => {});
+        };
+      } else {
+        nativeVideo.classList.add("hidden");
+        nativeVideo.pause();
+        nativeVideo.src = "";
+        videoFrame.classList.remove("hidden");
+
+        let url = ep.videoUrl;
+        if (startAtSec > 0 && url.includes("youtube.com/embed")) {
+          const sep = url.includes("?") ? "&" : "?";
+          url = `${url}${sep}start=${startAtSec}&autoplay=1`;
+        }
+        videoFrame.src = url;
+      }
+
+      skipIntroBtn.disabled = !ep.introEnd;
+      nextEpBtn.disabled = index >= currentTitle.episodes.length - 1;
+      nextEpBtn.textContent = index >= currentTitle.episodes.length - 1
+        ? "Акыркы бөлүм"
+        : "Кийинки бөлүм →";
+    }
+
+    function skipIntro() {
+      const ep = currentTitle?.episodes[currentEpIndex];
+      if (!ep || !ep.introEnd) return;
+
+      if (isDirectVideo(ep.videoUrl)) {
+        nativeVideo.currentTime = ep.introEnd;
+        nativeVideo.play().catch(() => {});
+      } else {
+        playEpisode(currentEpIndex, ep.introEnd);
+      }
+    }
+
+    function playNextEpisode() {
+      if (!currentTitle) return;
+      if (currentEpIndex < currentTitle.episodes.length - 1) {
+        playEpisode(currentEpIndex + 1);
+      }
+    }
+
+    function goBack() {
+      videoFrame.src = "";
+      nativeVideo.pause();
+      nativeVideo.src = "";
+      playerBox.classList.add("hidden");
+      playerControls.classList.add("hidden");
+      detailView.classList.add("hidden");
+      catalogView.classList.remove("hidden");
+      if (tg) tg.BackButton.hide();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", e => renderCatalog(e.target.value));
+    document.getElementById("actorSearchInput").addEventListener("input", e => renderActors(e.target.value));
+
+    renderCatalog();
+    renderActors();
+  </script>
+</body>
+</html>
